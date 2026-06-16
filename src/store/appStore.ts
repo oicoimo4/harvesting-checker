@@ -1,0 +1,58 @@
+import { create } from 'zustand';
+import { ACTIVE_NETWORK, defaultNodeUrl, type NetworkName } from '@/config/networks';
+import { STORAGE_KEYS } from '@/config/constants';
+import { loadString, saveString } from '@/lib/persist';
+
+export type NotificationPermission = 'default' | 'granted' | 'denied' | 'unsupported';
+
+export interface HarvestEvent {
+  height: string;
+  at: number; // epoch ms
+  kind?: string;
+}
+
+interface AppState {
+  network: NetworkName;
+  nodeUrl: string;
+  address: string;
+  watching: boolean;
+  /** 当選履歴（将来のタイムライン可視化用に蓄積） */
+  harvestLog: HarvestEvent[];
+  /** 通知パーミッション（全インスタンス共有の単一ソース） */
+  notificationPermission: NotificationPermission;
+
+  setNodeUrl: (url: string) => void;
+  setAddress: (addr: string) => void;
+  setWatching: (w: boolean) => void;
+  pushHarvest: (e: HarvestEvent) => void;
+  /** ネットワーク切替。nodeUrl もそのネットワークの既定へ更新する */
+  setNetwork: (network: NetworkName) => void;
+  /** 通知パーミッション状態を更新する */
+  setNotificationPermission: (p: NotificationPermission) => void;
+}
+
+export const useAppStore = create<AppState>((set) => ({
+  network: ACTIVE_NETWORK,
+  nodeUrl: loadString(STORAGE_KEYS.nodeUrl) ?? defaultNodeUrl(ACTIVE_NETWORK),
+  address: loadString(STORAGE_KEYS.lastAddress) ?? '',
+  watching: false,
+  harvestLog: [],
+  notificationPermission: 'Notification' in window ? (Notification.permission as NotificationPermission) : 'unsupported',
+
+  setNodeUrl: (url) => {
+    saveString(STORAGE_KEYS.nodeUrl, url);
+    set({ nodeUrl: url });
+  },
+  setAddress: (addr) => {
+    saveString(STORAGE_KEYS.lastAddress, addr);
+    set({ address: addr });
+  },
+  setWatching: (watching) => set({ watching }),
+  pushHarvest: (e) => set((s) => ({ harvestLog: [e, ...s.harvestLog].slice(0, 100) })),
+  setNetwork: (network) => {
+    const url = defaultNodeUrl(network);
+    saveString(STORAGE_KEYS.nodeUrl, url);
+    set({ network, nodeUrl: url });
+  },
+  setNotificationPermission: (p) => set({ notificationPermission: p }),
+}));

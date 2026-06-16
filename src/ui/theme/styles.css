@@ -1,0 +1,443 @@
+/* 最初は素朴なスタイル。将来この theme 層だけ差し替えてリッチUI化する。 */
+:root {
+  --bg: #0f1220;
+  --card: #1a1f35;
+  --fg: #e7ebff;
+  --muted: #9aa3c7;
+  --accent: #4f7cff;
+  --warn: #ffcc66;
+  --error: #ff7a7a;
+  --ok: #7affb0;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* ========== レイアウト ========== */
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.subtitle { color: var(--muted); margin: 0; }
+
+/* ========== ヘッダー ========== */
+
+.app-header { display: flex; flex-direction: column; gap: 6px; }
+
+.app-header__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ========== カード ========== */
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* result-section: カード間の gap */
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ========== フィールド ========== */
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 0.85rem; color: var(--muted); }
+
+/* ========== アドレス入力 ========== */
+
+.address-form { display: flex; gap: 8px; }
+.address-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #2b3357;
+  background: #0c1024;
+  color: var(--fg);
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+}
+.address-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.address-input:disabled {
+  opacity: 0.6;
+}
+
+/* ========== ボタン ========== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:not(:disabled):hover { background: #6b93ff; }
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.btn.ghost:not(:disabled):hover {
+  background: rgba(79, 124, 255, 0.12);
+}
+
+/* ========== スピナー ========== */
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; opacity: 0.5; }
+}
+
+/* ========== スケルトン ========== */
+
+.skeleton {
+  display: block;
+  height: 1em;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #232a47 25%, #2d3660 50%, #232a47 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background: #232a47; }
+}
+
+.skeleton-card {
+  gap: 12px;
+}
+
+/* ========== 空状態 ========== */
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.empty-state__icon {
+  font-size: 2.5rem;
+  margin: 0 0 8px;
+}
+
+.empty-state__hint {
+  font-size: 1rem;
+  margin: 0 0 6px;
+  color: var(--fg);
+}
+
+/* ========== エラーバナー ========== */
+
+.error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 122, 122, 0.12);
+  border: 1px solid rgba(255, 122, 122, 0.4);
+}
+
+.error-banner__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  color: var(--error);
+  margin-top: 1px;
+}
+
+.error-banner__text {
+  color: var(--error);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* ========== 確率・目安 ========== */
+
+.estimate-main {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 8px 0;
+}
+
+/* 実測頻度ボックス（予想より優先表示） */
+.actual-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(122, 255, 176, 0.1);
+  border: 1px solid rgba(122, 255, 176, 0.35);
+  margin-bottom: 6px;
+}
+.actual-box__label { font-size: 0.85rem; color: var(--ok); font-weight: 600; }
+.actual-box__value { font-size: 1.5rem; font-weight: 700; color: var(--ok); }
+
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; word-break: break-all; }
+
+/* ========== テキストユーティリティ ========== */
+
+.note { color: var(--muted); font-size: 0.82rem; margin: 4px 0 0; }
+.warn { color: var(--warn); margin: 4px 0; }
+.error { color: var(--error); margin: 4px 0; }
+
+/* ========== バッジ ========== */
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.badge--ok   { background: rgba(122, 255, 176, 0.15); color: var(--ok); }
+.badge--warn { background: rgba(255, 204, 102, 0.15); color: var(--warn); }
+
+/* ========== ステータスバッジ（監視状態） ========== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  position: relative;
+}
+
+.status-badge--watching {
+  background: rgba(122, 255, 176, 0.15);
+  color: var(--ok);
+}
+.status-badge--connecting {
+  background: rgba(255, 204, 102, 0.15);
+  color: var(--warn);
+}
+.status-badge--stopped {
+  background: rgba(155, 163, 199, 0.12);
+  color: var(--muted);
+}
+
+.status-badge__pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  position: absolute;
+  left: 6px;
+}
+
+/* ========== 通知カード ========== */
+
+.notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.notification-header h2 { margin: 0; }
+
+/* ========== importance 値 ========== */
+
+.importance-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  color: var(--fg);
+}
+
+/* ========== 当選履歴タイムライン ========== */
+
+.log { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; }
+.log li { margin: 2px 0; }
+
+.harvest-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.harvest-timeline__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(155, 163, 199, 0.1);
+}
+.harvest-timeline__item:last-child { border-bottom: none; }
+
+.harvest-timeline__item--new .harvest-timeline__dot {
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+
+.harvest-timeline__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.harvest-timeline__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.harvest-timeline__block {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.harvest-timeline__kind {
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+.harvest-timeline__time {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ========== ネットワーク切替 ========== */
+
+.network-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.network-toggle__label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.network-toggle__buttons {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #2b3357;
+}
+
+.network-toggle__btn {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.network-toggle__btn:hover {
+  background: rgba(79, 124, 255, 0.1);
+  color: var(--fg);
+}
+.network-toggle__btn--active {
+  background: var(--accent);
+  color: white;
+}
+.network-toggle__btn--active:hover {
+  background: #6b93ff;
+}
+
+/* ========== 祝福オーバーレイ ========== */
+
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.celebration-message {
+  position: relative;
+  z-index: 1;
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  background: rgba(15, 18, 32, 0.75);
+  padding: 16px 32px;
+  border-radius: 16px;
+  border: 1px solid rgba(122, 255, 176, 0.4);
+  margin: 0;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+}

@@ -1,0 +1,78 @@
+/** REST /accounts/{address} から取り出すアカウント情報（正規化済み） */
+export interface AccountInfo {
+  address: string;
+  publicKey: string;
+  importanceRaw: bigint;
+  importanceHeight: bigint;
+  balanceMicroXym: bigint;
+  /** 委任ハーベストのリモート(linked)鍵。検知に必須 */
+  linkedPublicKey?: string;
+  /** ノードキー。委任先ノードの鍵で署名されるケースの併用判定に使う */
+  nodePublicKey?: string;
+  /**
+   * REST レスポンスの account オブジェクトに importance フィールドが存在したか。
+   * undefined (省略) は存在した（true）として扱う。
+   * false の場合は応答が想定外（フィールド欠落）であることを示す。
+   */
+  importancePresent?: boolean;
+}
+
+/** REST /network/properties + /chain/info + 最新ブロックから取り出すネットワークパラメータ */
+export interface NetworkParams {
+  blockTargetSeconds: number;
+  importanceGrouping: number;
+  minHarvesterBalanceMicro: bigint;
+  /** チェーン全体の importance 総量（オフライン含む）。参加率算出の基準 */
+  totalChainImportance: bigint;
+  height: bigint;
+  /**
+   * 最新ブロックの difficulty。
+   * §8.5: ブロック時間は difficulty が ~30秒に保つよう自己調整されるため、
+   * difficulty は「実際に参加している importance 量」に比例する。
+   * これを用いて確率の分母（参加 importance）を totalChainImportance から補正する。
+   */
+  difficulty: bigint;
+  /**
+   * difficulty=difficultyReference のとき参加率100%とみなす較正基準。
+   * 実チェーンのハーベスト実績から経験的に較正した定数（config/constants.ts）。
+   */
+  difficultyReference: bigint;
+}
+
+/** WebSocket / ポーリングで得られるブロックヘッダ（検知に必要な分のみ） */
+export interface BlockHeader {
+  height: bigint;
+  signerPublicKey: string;
+  beneficiaryAddress: string;
+}
+
+/** ハーベスト目安の計算結果 */
+export interface HarvestEstimate {
+  eligible: boolean;
+  probabilityPerBlock: number;
+  expectedSeconds: number;
+  expectedPerDay: number;
+  chanceWithin24h: number;
+  /** 推定したネットワーク参加率（0〜1）。difficulty / difficultyReference をクランプした値 */
+  participatingRatio: number;
+  /** importance / totalChainImportance（公式ウォレットと同じ「全体に対する割合」） */
+  importanceShareOfTotal: number;
+  reason?: string;
+}
+
+/**
+ * 実測ベースのハーベスト頻度（/blocks?signerPublicKey= の集計）。
+ * 公式ウォレットの実績表示と同じく、実際に獲得したブロックから算出する。
+ */
+export interface HarvestActual {
+  /** 集計に使ったブロック数（直近 N 件） */
+  sampleCount: number;
+  /** 集計対象が広がったブロック高レンジ（現在高 - 最古サンプル高） */
+  windowBlocks: number;
+  /** 実測の 1 日あたりハーベスト数 */
+  perDay: number;
+  /** 実測の期待間隔（秒） */
+  intervalSeconds: number;
+  /** 最後にハーベストしたブロック高 */
+  lastHeight: bigint;
+}

@@ -1,0 +1,87 @@
+import { useCallback, useState } from 'react';
+import { NodeClient } from '@/infrastructure/NodeClient';
+import { selectHealthyNode } from '@/infrastructure/nodeSelect';
+import { SymbolCrypto } from '@/infrastructure/symbol/sdk';
+import { estimateHarvest } from '@/domain/estimate';
+import { computeActualRate } from '@/domain/actual';
+import type { AccountInfo, HarvestActual, HarvestEstimate, NetworkParams } from '@/domain/types';
+import { NETWORKS } from '@/config/networks';
+import { useAppStore } from '@/store/appStore';
+
+interface Result {
+  account: AccountInfo;
+  params: NetworkParams;
+  estimate: HarvestEstimate;
+  /** 実測のハーベスト頻度（履歴がある場合のみ）。無ければ null */
+  actual: HarvestActual | null;
+}
+
+/**
+ * アドレス検証 → アカウント情報 + ネットワークパラメータ取得 → 目安計算 までを束ねる。
+ * UI 非依存のロジックは domain / infrastructure 側にあり、ここは結線のみ。
+ */
+export function useHarvestEstimate() {
+  const { network, nodeUrl } = useAppStore();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+
+  const check = useCallback(
+    async (rawAddress: string) => {
+      setError(null);
+      setResult(null);
+
+      const crypto = new SymbolCrypto(network);
+      if (!crypto.isValidAddress(rawAddress)) {
+        setError('アドレスの形式が正しくありません（チェックサム不一致）。');
+        return null;
+      }
+      const address = crypto.normalize(rawAddress);
+
+      setLoading(true);
+      try {
+        // ユーザー指定ノードを最優先し、応答しなければ候補ノードへ自動フォールバック。
+        // 候補は重複を除いて順に /node/health で疎通確認する。
+        const candidates = [nodeUrl, ...NETWORKS[network].nodeCandidates].filter(
+          (url, i, arr) => arr.indexOf(url) === i,
+        );
+        const healthyUrl = await selectHealthyNode(candidates);
+
+        const client = new NodeClient(healthyUrl, network);
+        const [params, account] = await Promise.all([
+          client.getNetworkParams(),
+          client.getAccount(address),
+        ]);
+        const estimate = estimateHarvest(account, params);
+
+        // 実測頻度: 委任先リモート鍵が署名したブロックの実績から算出（公式ウォレット流の実績ベース）。
+        // 検索エンドポイントが無効/履歴が無ければ null（予想モデルのみ表示）。
+        let actual: HarvestActual | null = null;
+        const harvesterKeys = [account.linkedPublicKey, account.nodePublicKey].filter(
+          (k): k is string => !!k,
+        );
+        if (harvesterKeys.length > 0) {
+          const heights = await client.getRecentHarvestHeights(harvesterKeys);
+          actual = computeActualRate(heights, params.height, params.blockTargetSeconds);
+        }
+
+        const r = { account, params, estimate, actual };
+        setResult(r);
+        return r;
+      } catch (e) {
+        const status = (e as { status?: number }).status;
+        if (status === 404) {
+          setError('このアドレスはまだチェーン上に記録がありません（着金履歴なし）。');
+        } else {
+          setError(`データ取得に失敗しました: ${(e as Error).message}`);
+        }
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [network, nodeUrl],
+  );
+
+  return { check, loading, error, result };
+}
