@@ -57,6 +57,26 @@ describe('estimateHarvest', () => {
     expect(r.expectedSeconds).toBeCloseTo(150_000, 5); // 30 / 2e-4（=参加率100%時の半分）
   });
 
+  it('nodewatch の harvestingPowerRaw があれば difficulty より優先（分母に直接使用）', () => {
+    const r = estimateHarvest(
+      { importanceRaw: 100n, balanceMicroXym: 20_000_000_000n, linkedPublicKey: 'AA' },
+      { ...net, difficulty: 500n, harvestingPowerRaw: 250_000n }, // 参加importance=250,000 を直接使用
+    );
+    expect(r.eligible).toBe(true);
+    expect(r.participatingSource).toBe('nodewatch');
+    expect(r.participatingRatio).toBeCloseTo(0.25, 10); // 250,000 / 1,000,000
+    expect(r.probabilityPerBlock).toBeCloseTo(4e-4, 10); // 100 / 250,000
+    expect(r.expectedSeconds).toBeCloseTo(75_000, 5); // 30 / 4e-4
+  });
+
+  it('harvestingPowerRaw が無ければ difficulty 推定にフォールバック', () => {
+    const r = estimateHarvest(
+      { importanceRaw: 100n, balanceMicroXym: 20_000_000_000n, linkedPublicKey: 'AA' },
+      net,
+    );
+    expect(r.participatingSource).toBe('difficulty');
+  });
+
   it('difficulty が基準超過でも参加率は1.0にクランプ', () => {
     const overNet = { ...net, difficulty: 5_000n, difficultyReference: 1_000n };
     const r = estimateHarvest(

@@ -29,9 +29,11 @@ const ja = {
   /* --- EstimateCard --- */
   estimateTitle: 'ハーベスト目安',
   estimateNote: '※ これは確率的な目安です。実際の間隔は短期的に大きくブレます。',
-  participatingLabel: 'ネットワーク参加率（推定）',
+  participatingLabel: 'ネットワーク参加率',
   participatingNote:
-    '※ 確率の分母は「実際に参加している importance」です。difficulty から参加率を推定しているため目安値です。',
+    '※ 確率の分母は「実際に参加している importance」です。nodewatch の Harvesting Power（直近3.5日）を優先し、取得できなければ difficulty から推定します。',
+  sourceNodewatch: 'nodewatch実測',
+  sourceDifficulty: 'difficulty推定',
   // 実測頻度（A）
   actualLabel: '実測頻度（直近の実績）',
   actualSamplePrefix: '直近 ',

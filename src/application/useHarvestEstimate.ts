@@ -4,6 +4,7 @@ import { selectHealthyNode } from '@/infrastructure/nodeSelect';
 import { SymbolCrypto } from '@/infrastructure/symbol/sdk';
 import { estimateHarvest } from '@/domain/estimate';
 import { computeActualRate } from '@/domain/actual';
+import { fetchHarvestingPower } from '@/infrastructure/nodewatch';
 import type { AccountInfo, HarvestActual, HarvestEstimate, NetworkParams } from '@/domain/types';
 import { NETWORKS } from '@/config/networks';
 import { useAppStore } from '@/store/appStore';
@@ -48,11 +49,17 @@ export function useHarvestEstimate() {
         const healthyUrl = await selectHealthyNode(candidates);
 
         const client = new NodeClient(healthyUrl, network);
-        const [params, account] = await Promise.all([
+        // nodewatch の Harvesting Power はリロード毎に最新を取得（mainnet のみ。失敗は null）。
+        const [params, account, harvestingPowerRaw] = await Promise.all([
           client.getNetworkParams(),
           client.getAccount(address),
+          network === 'mainnet' ? fetchHarvestingPower() : Promise.resolve(null),
         ]);
-        const estimate = estimateHarvest(account, params);
+        const netWithPower: NetworkParams = {
+          ...params,
+          harvestingPowerRaw: harvestingPowerRaw ?? undefined,
+        };
+        const estimate = estimateHarvest(account, netWithPower);
 
         // 実測頻度: 委任先リモート鍵が署名したブロックの実績から算出（公式ウォレット流の実績ベース）。
         // 検索エンドポイントが無効/履歴が無ければ null（予想モデルのみ表示）。
@@ -65,7 +72,7 @@ export function useHarvestEstimate() {
           actual = computeActualRate(heights, params.height, params.blockTargetSeconds);
         }
 
-        const r = { account, params, estimate, actual };
+        const r = { account, params: netWithPower, estimate, actual };
         setResult(r);
         return r;
       } catch (e) {

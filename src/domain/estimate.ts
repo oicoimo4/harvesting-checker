@@ -8,6 +8,7 @@ function ineligible(reason: string, importanceShareOfTotal = 0): HarvestEstimate
     expectedPerDay: 0,
     chanceWithin24h: 0,
     participatingRatio: 0,
+    participatingSource: 'difficulty',
     importanceShareOfTotal,
     reason,
   };
@@ -38,6 +39,7 @@ export function estimateHarvest(
     | 'minHarvesterBalanceMicro'
     | 'difficulty'
     | 'difficultyReference'
+    | 'harvestingPowerRaw'
   >,
 ): HarvestEstimate {
   if (account.balanceMicroXym < net.minHarvesterBalanceMicro) {
@@ -57,12 +59,26 @@ export function estimateHarvest(
   // 公式ウォレットと同じ「全体に対する割合」。
   const importanceShareOfTotal = Number(account.importanceRaw) / Number(net.totalChainImportance);
 
-  // 参加率 = difficulty / difficultyReference を (0, 1] にクランプ。
-  const rawRatio =
-    net.difficultyReference > 0n ? Number(net.difficulty) / Number(net.difficultyReference) : 1;
-  const participatingRatio = Math.min(1, Math.max(rawRatio, 1e-6));
+  // 確率の分母（参加 importance）を決める。
+  //   1) nodewatch の Harvesting Power が取れていればそれを直接使う（実測・最優先）
+  //   2) 無ければ difficulty 推定（参加率 = difficulty / difficultyReference）
+  let participatingImportance: number;
+  let participatingSource: 'nodewatch' | 'difficulty';
+  if (net.harvestingPowerRaw && net.harvestingPowerRaw > 0n) {
+    participatingImportance = Number(net.harvestingPowerRaw);
+    participatingSource = 'nodewatch';
+  } else {
+    const rawRatio =
+      net.difficultyReference > 0n ? Number(net.difficulty) / Number(net.difficultyReference) : 1;
+    participatingImportance = Number(net.totalChainImportance) * Math.min(1, Math.max(rawRatio, 1e-6));
+    participatingSource = 'difficulty';
+  }
+  // 表示用の参加率（0〜1にクランプ）。
+  const participatingRatio = Math.min(
+    1,
+    Math.max(participatingImportance / Number(net.totalChainImportance), 1e-6),
+  );
 
-  const participatingImportance = Number(net.totalChainImportance) * participatingRatio;
   const p = Number(account.importanceRaw) / participatingImportance;
   if (!(p > 0) || !Number.isFinite(p)) {
     return ineligible('importance 比率を計算できませんでした。');
@@ -79,6 +95,7 @@ export function estimateHarvest(
     expectedPerDay: 86_400 / expectedSeconds,
     chanceWithin24h,
     participatingRatio,
+    participatingSource,
     importanceShareOfTotal,
   };
 

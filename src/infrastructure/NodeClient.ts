@@ -5,6 +5,7 @@ import {
   FALLBACK_BLOCK_TARGET_SECONDS,
   FALLBACK_IMPORTANCE_GROUPING,
   DIFFICULTY_REFERENCE,
+  DIFFICULTY_SAMPLE_BLOCKS,
 } from '@/config/constants';
 
 /**
@@ -39,13 +40,25 @@ export class NodeClient implements NodeClientPort {
     const c = props.chain ?? {};
     const height = parseU64(chain.height);
 
-    // 参加率の算出に最新ブロックの difficulty を使う（§8.5 / config の DIFFICULTY_REFERENCE 参照）。
-    // 取得失敗時は difficulty=DIFFICULTY_REFERENCE（参加率100%＝従来挙動）にフォールバック。
+    // 参加率の算出に difficulty を使う（§8.5 / config の DIFFICULTY_REFERENCE 参照）。
+    // 単一ブロックだとブロックごとの±1〜2%のブレで目安がジッターするため、
+    // 直近 DIFFICULTY_SAMPLE_BLOCKS 件を /blocks?pageSize=N で取得して平均し安定させる。
+    // 取得失敗時は最新1ブロック→DIFFICULTY_REFERENCE（参加率100%）の順にフォールバック。
     let difficulty = DIFFICULTY_REFERENCE;
     try {
-      const blk = await this.get<any>(`/blocks/${height.toString()}`);
-      const d = parseU64(blk.block?.difficulty);
-      if (d > 0n) difficulty = d;
+      const list = await this.get<any>(
+        `/blocks?pageSize=${DIFFICULTY_SAMPLE_BLOCKS}&order=desc`,
+      );
+      const diffs: bigint[] = (list.data ?? [])
+        .map((e: any) => parseU64(e?.block?.difficulty))
+        .filter((d: bigint) => d > 0n);
+      if (diffs.length > 0) {
+        difficulty = diffs.reduce((a, b) => a + b, 0n) / BigInt(diffs.length);
+      } else {
+        const blk = await this.get<any>(`/blocks/${height.toString()}`);
+        const d = parseU64(blk.block?.difficulty);
+        if (d > 0n) difficulty = d;
+      }
     } catch {
       /* difficulty が取れなければ参加率100%扱い */
     }

@@ -71,7 +71,19 @@ export function EstimateCard({ estimate, actual }: Props) {
               <AnimatedPercent value={estimate.chanceWithin24h} />
             </dd>
             <dt>{t('participatingLabel')}</dt>
-            <dd>{formatPercent(estimate.participatingRatio)}</dd>
+            <dd>
+              {formatPercent(estimate.participatingRatio)}
+              <span className="note">
+                {' '}
+                （
+                {t(
+                  estimate.participatingSource === 'nodewatch'
+                    ? 'sourceNodewatch'
+                    : 'sourceDifficulty',
+                )}
+                ）
+              </span>
+            </dd>
           </dl>
           {estimate.reason && <p className="warn">{estimate.reason}</p>}
           <p className="note">{t('estimateNote')}</p>

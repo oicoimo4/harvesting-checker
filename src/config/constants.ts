@@ -44,6 +44,21 @@ export const FALLBACK_IMPORTANCE_GROUPING = 720;
  */
 export const DIFFICULTY_REFERENCE = 440_000_000_000_000n; // 4.4 × 10^14
 
+/**
+ * 予想モデルの difficulty を安定させるために平均する直近ブロック数。
+ * difficulty はブロックごとに±1〜2%ブレるため、単一ブロックだと目安日数がリロードのたびに
+ * ジッターする。直近N件（≈ N×30秒）を平均して安定させる。/blocks?pageSize=N で1リクエスト取得。
+ */
+export const DIFFICULTY_SAMPLE_BLOCKS = 60; // ≈ 30分
+
+/**
+ * nodewatch（Seven Seas Explorer）の Symbol Summary ページ。
+ * 「Harvesting Power」＝直近3.5日にブロックを獲った全アカウントの importance 合計
+ * （＝実際の参加 importance）を埋め込み Plotly データから取得する。CORS 開放。
+ * mainnet のみ。取得/パース失敗時は difficulty 推定にフォールバックする。
+ */
+export const NODEWATCH_SUMMARY_URL = 'https://nodewatch.symbol.tools/symbol/summary';
+
 /** localStorage キー */
 export const STORAGE_KEYS = {
   lastAddress: 'hc.lastAddress',

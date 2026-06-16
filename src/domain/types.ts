@@ -37,6 +37,11 @@ export interface NetworkParams {
    * 実チェーンのハーベスト実績から経験的に較正した定数（config/constants.ts）。
    */
   difficultyReference: bigint;
+  /**
+   * nodewatch の Harvesting Power（raw importance 相当）。
+   * 取得できた場合は difficulty 推定より優先して確率の分母に使う。未取得は undefined。
+   */
+  harvestingPowerRaw?: bigint;
 }
 
 /** WebSocket / ポーリングで得られるブロックヘッダ（検知に必要な分のみ） */
@@ -53,8 +58,10 @@ export interface HarvestEstimate {
   expectedSeconds: number;
   expectedPerDay: number;
   chanceWithin24h: number;
-  /** 推定したネットワーク参加率（0〜1）。difficulty / difficultyReference をクランプした値 */
+  /** 推定したネットワーク参加率（0〜1）。参加importance / totalChainImportance */
   participatingRatio: number;
+  /** 参加importance の出所（nodewatch 実測 or difficulty 推定） */
+  participatingSource: 'nodewatch' | 'difficulty';
   /** importance / totalChainImportance（公式ウォレットと同じ「全体に対する割合」） */
   importanceShareOfTotal: number;
   reason?: string;

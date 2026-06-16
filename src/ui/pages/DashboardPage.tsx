@@ -6,6 +6,7 @@
  * - framer-motion で各カードをアニメ出現
  * - ハーベスト当選時に CelebrationOverlay を表示
  */
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useHarvestEstimate } from '@/application/useHarvestEstimate';
 import { useHarvestWatcher } from '@/application/useHarvestWatcher';
@@ -77,6 +78,16 @@ export function DashboardPage() {
   const { permission, request } = useNotification();
   const { watching, mode, start, stop } = useHarvestWatcher(result?.account ?? null);
   const reduced = useReducedMotion();
+
+  // リロード時の自動追従: 保存済みアドレスがあれば起動時に1回だけ自動で目安を取得し直す
+  // （nodewatch の Harvesting Power なども毎回最新を取りに行く）。
+  const didAutoRun = useRef(false);
+  useEffect(() => {
+    if (!didAutoRun.current && address) {
+      didAutoRun.current = true;
+      void check(address);
+    }
+  }, [address, check]);
 
   const hasResult = result !== undefined && result !== null;
 
