@@ -35,6 +35,15 @@ export function formatXym(microXym: bigint): string {
 }
 
 /**
+ * raw importance（XYM×1e6 単位）を「約 N XYM」表記へ。総ハーベスト参加量の表示に使う。
+ */
+export function formatImportanceAsXym(rawImportance: number): string {
+  if (!Number.isFinite(rawImportance) || rawImportance <= 0) return '—';
+  const xym = Math.round(rawImportance / 1_000_000);
+  return `${xym.toLocaleString('ja-JP')} XYM`;
+}
+
+/**
  * インポータンスを「全体に対する割合(%)」で表記（公式ウォレットと同じ算出・表示）。
  *   share = importance / totalChainImportance を percent 表示（小数6桁）。
  */

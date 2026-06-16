@@ -8,6 +8,7 @@ function ineligible(reason: string, importanceShareOfTotal = 0): HarvestEstimate
     expectedPerDay: 0,
     chanceWithin24h: 0,
     participatingRatio: 0,
+    participatingImportance: 0,
     participatingSource: 'difficulty',
     importanceShareOfTotal,
     reason,
@@ -95,6 +96,7 @@ export function estimateHarvest(
     expectedPerDay: 86_400 / expectedSeconds,
     chanceWithin24h,
     participatingRatio,
+    participatingImportance,
     participatingSource,
     importanceShareOfTotal,
   };

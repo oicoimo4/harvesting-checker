@@ -2,6 +2,13 @@
 
 静的フロントエンド（バックエンド無し）。`dist/` を任意の静的ホスティング（Netlify / Vercel / GitHub Pages / Cloudflare Pages / S3+CloudFront 等）に配置するだけ。
 
+## 0. GitHub Pages（対応済み）
+
+- `.github/workflows/deploy.yml` で `main` push 時に build → Pages へ自動デプロイ（手動実行も可）。リポジトリ Settings → Pages → Source を「GitHub Actions」にする。
+- **サブパス対応**: プロジェクトサイトは `https://<user>.github.io/<repo>/` で配信される。`vite.config.ts` に `base: './'`（相対）を設定済みなので、`dist/index.html` は `./assets/...` を参照しサブパスでも解決する。ルーター無し（状態ベースタブ）なので 404 fallback も不要。
+- **WASM**: `symbol-crypto-wasm-web` の `.wasm` は `application/wasm` で正しく配信され、相対パスで解決（サブパス実機シミュレーションで確認済み）。
+- **本番バンドルの注意（重要・対応済み）**: symbol-sdk は未使用の `bitcore-lib`(CJS, Bip32/ニーモニック用) と node `crypto` polyfill を引き込み、本番(Rollup)バンドルで `exports is not defined` を起こして**画面真っ白**になる。対策として `vite.config.ts` で `bitcore-mnemonic` を空スタブにエイリアスし、`crypto` を polyfill 除外（本アプリのアドレス処理は @noble/hashes と ripemd160 のみ使用）。**dev サーバ(esbuild事前バンドル)では顕在化しないため、必ず本番ビルドを実ブラウザで確認すること。**
+
 ## 1. 環境変数
 
 `.env`（`.env.example` をコピーして編集。`.env` は `.gitignore` 済み）。
@@ -40,7 +47,8 @@ npm run preview       # ローカルで本番物を確認（任意）
 ## 5. 納品前チェックリスト
 
 - [ ] `npm run typecheck` → エラー 0
-- [ ] `npm test` → 全テストパス（現在 79 件）
+- [ ] `npm test` → 全テストパス（現在 100 件）
+- [ ] **本番ビルドを実ブラウザで確認**（dev だけでは production の `exports is not defined` 等を見逃す）
 - [ ] `npm run build` → 成功（`dist/` 生成、WASM 同梱）
 - [ ] `.env` がコミットに含まれていない（`git status` で確認）
 - [ ] `VITE_DEFAULT_NODE_URL` と `networks.ts` の候補が**稼働中の https ノード**になっている

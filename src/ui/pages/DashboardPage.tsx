@@ -19,6 +19,7 @@ import { HarvestLogTimeline } from '@/ui/components/HarvestLogTimeline';
 import { CelebrationOverlay } from '@/ui/components/CelebrationOverlay';
 import { NetworkToggle } from '@/ui/components/NetworkToggle';
 import { useAppStore } from '@/store/appStore';
+import { unlockAudio } from '@/ui/sound/harvestSound';
 import { t } from '@/lib/i18n';
 
 /** エラーバナー */
@@ -74,6 +75,8 @@ function EmptyState() {
 export function DashboardPage() {
   const { address, setAddress, nodeUrl, setNodeUrl, harvestLog, network, setNetwork } =
     useAppStore();
+  const setLastResult = useAppStore((s) => s.setLastResult);
+  const setWatchStartedAt = useAppStore((s) => s.setWatchStartedAt);
   const { check, loading, error, result } = useHarvestEstimate();
   const { permission, request } = useNotification();
   const { watching, mode, start, stop } = useHarvestWatcher(result?.account ?? null);
@@ -88,6 +91,11 @@ export function DashboardPage() {
       void check(address);
     }
   }, [address, check]);
+
+  // useHarvestEstimate の result をタブ間共有のため store にミラーする（WatchPage が参照する）。
+  useEffect(() => {
+    setLastResult(result ?? null);
+  }, [result, setLastResult]);
 
   const hasResult = result !== undefined && result !== null;
 
@@ -175,7 +183,16 @@ export function DashboardPage() {
                 mode={mode}
                 disabled={!result.estimate.eligible}
                 onRequestPermission={() => void request()}
-                onToggleWatch={() => (watching ? stop() : start())}
+                onToggleWatch={() => {
+                  if (watching) {
+                    stop();
+                    setWatchStartedAt(null);
+                  } else {
+                    unlockAudio();
+                    setWatchStartedAt(Date.now());
+                    start();
+                  }
+                }}
               />
             </motion.div>
           )}

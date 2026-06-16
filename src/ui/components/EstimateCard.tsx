@@ -5,7 +5,7 @@
  */
 import { motion, useReducedMotion } from 'framer-motion';
 import type { HarvestActual, HarvestEstimate } from '@/domain/types';
-import { formatInterval, formatPercent } from '@/lib/format';
+import { formatInterval, formatPercent, formatImportanceAsXym } from '@/lib/format';
 import { useCountUp } from '@/ui/hooks/useCountUp';
 import { t } from '@/lib/i18n';
 
@@ -84,6 +84,8 @@ export function EstimateCard({ estimate, actual }: Props) {
                 ）
               </span>
             </dd>
+            <dt>{t('participatingAmountLabel')}</dt>
+            <dd>約 {formatImportanceAsXym(estimate.participatingImportance)}</dd>
           </dl>
           {estimate.reason && <p className="warn">{estimate.reason}</p>}
           <p className="note">{t('estimateNote')}</p>

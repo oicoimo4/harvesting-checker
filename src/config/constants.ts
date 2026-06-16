@@ -64,4 +64,5 @@ export const STORAGE_KEYS = {
   lastAddress: 'hc.lastAddress',
   nodeUrl: 'hc.nodeUrl',
   lastNotifiedHeight: 'hc.lastNotifiedHeight',
+  activeTab: 'hc.activeTab',
 } as const;

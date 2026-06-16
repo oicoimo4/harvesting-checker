@@ -43,7 +43,7 @@ export function useNotification() {
       if ('Notification' in window && Notification.permission === 'granted') {
         const n = new Notification(title, {
           body,
-          icon: '/icon-harvest.png',
+          icon: `${import.meta.env.BASE_URL}icon-harvest.png`,
           requireInteraction: true,
           tag,
         });

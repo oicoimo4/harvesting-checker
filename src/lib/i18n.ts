@@ -8,6 +8,21 @@ const ja = {
   appTitle: 'Symbol ハーベスト目安チェッカー',
   appSubtitle: 'アドレスを入力すると、ハーベスト目安と通知設定を表示します。',
 
+  /* --- タブ --- */
+  tabConfig: '設定',
+  tabWatch: '検知・カウントダウン',
+
+  /* --- カウントダウン/検知タブ --- */
+  countdownUntilLabel: '予想ハーベストまで',
+  countdownOverdueLabel: '目安を超過中',
+  countdownNote: '※ カウントダウンは確率的な目安です。ハーベスト当選はランダムに発生します。',
+  countdownChancePrefix: '今後24時間の当選率 約',
+  watchStartHint: '「設定」タブでアドレスを指定し、監視を開始してください。',
+  countdownIneligible: 'カウントダウン対象外です（残高・委任設定をご確認ください）。',
+  watchingNow: '監視中',
+  watchingStopped: '監視停止中',
+  harvestDetected: '🎉 ハーベストしました！',
+
   /* --- ネットワーク切替 --- */
   network: 'ネットワーク',
   networkMainnet: 'メインネット',
@@ -30,6 +45,7 @@ const ja = {
   estimateTitle: 'ハーベスト目安',
   estimateNote: '※ これは確率的な目安です。実際の間隔は短期的に大きくブレます。',
   participatingLabel: 'ネットワーク参加率',
+  participatingAmountLabel: '総ハーベスト参加量（推定）',
   participatingNote:
     '※ 確率の分母は「実際に参加している importance」です。nodewatch の Harvesting Power（直近3.5日）を優先し、取得できなければ difficulty から推定します。',
   sourceNodewatch: 'nodewatch実測',

@@ -24,6 +24,9 @@ export default defineConfig(() => {
   const isTest = process.env.VITEST === 'true';
 
   return {
+    // GitHub Pages のプロジェクトサイト（user.github.io/<repo>/ のサブパス）でも
+    // 資産が解決できるよう相対ベースにする。ルーター無し(状態ベースタブ)なので相対で問題ない。
+    base: './',
     plugins: [
       react(),
       wasm(),
@@ -31,12 +34,23 @@ export default defineConfig(() => {
       // テスト(Node)では polyfill 不要・むしろ有害なので本番/開発のみ適用。
       ...(isTest
         ? []
-        : [nodePolyfills({ globals: { Buffer: true, process: true, global: true } })]),
+        : [
+            // crypto は除外: 本アプリのアドレス処理は @noble/hashes と ripemd160 を使い node crypto を
+            // 呼ばない。crypto-browserify(CJS) を入れると本番で "exports is not defined" を起こすため
+            // polyfill せず空に外部化する（Bip32/Cipher など未使用経路でのみ参照されるだけ）。
+            nodePolyfills({
+              exclude: ['crypto'],
+              globals: { Buffer: true, process: true, global: true },
+            }),
+          ]),
     ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
         'symbol-crypto-wasm-node': 'symbol-crypto-wasm-web',
+        // 未使用の Bip32/ニーモニック依存(bitcore-lib, CJS)を空スタブに置換し、本番バンドルの
+        // "exports is not defined" クラッシュを回避（dev は esbuild 事前バンドルで顕在化しない）。
+        'bitcore-mnemonic': fileURLToPath(new URL('./src/stubs/bitcore-mnemonic.ts', import.meta.url)),
       },
     },
     // ブラウザ向け define はテスト時には付けない（Node の process を壊さないため）。
@@ -49,6 +63,12 @@ export default defineConfig(() => {
         },
     optimizeDeps: {
       exclude: ['symbol-crypto-wasm-web'],
+    },
+    build: {
+      // bitcore-lib / crypto-browserify 等の CommonJS 依存が本番(Rollup)バンドルで
+      // 素の `exports` 参照を残し、実行時 "exports is not defined" でクラッシュするのを防ぐ。
+      // ESM/CJS 混在モジュールも変換させる（dev は esbuild 事前バンドルで問題が出ないが本番は別経路）。
+      commonjsOptions: { transformMixedEsModules: true },
     },
   };
 });

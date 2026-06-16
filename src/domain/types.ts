@@ -60,6 +60,8 @@ export interface HarvestEstimate {
   chanceWithin24h: number;
   /** 推定したネットワーク参加率（0〜1）。参加importance / totalChainImportance */
   participatingRatio: number;
+  /** 確率の分母に使った参加 importance（raw importance 単位＝XYM×1e6）。総ハーベスト参加量の表示に使う */
+  participatingImportance: number;
   /** 参加importance の出所（nodewatch 実測 or difficulty 推定） */
   participatingSource: 'nodewatch' | 'difficulty';
   /** importance / totalChainImportance（公式ウォレットと同じ「全体に対する割合」） */

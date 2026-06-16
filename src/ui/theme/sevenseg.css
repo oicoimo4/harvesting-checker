@@ -1,0 +1,125 @@
+/**
+ * SevenSegDisplay 用スタイル。
+ * 1桁を 7 本のセグメント(a-g) + 任意のドット(dp)で表現する、CSSのみの実装。
+ * セグメントは絶対配置の <i> 要素で、点灯時は box-shadow によるグローを付け、
+ * 消灯時は薄い「残像」として見せる（実物の7セグ表示器の質感に寄せる）。
+ *
+ * 色は `color` prop に応じて --seg-on を切り替える（accent/warn）。
+ */
+
+.seg-display {
+  --seg-on: var(--accent, #34d399);
+  --seg-off: rgba(255, 255, 255, 0.08);
+  --seg-glow: 0 0 6px var(--seg-on), 0 0 14px var(--seg-on);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.5em;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0.4em;
+  line-height: 1;
+}
+
+.seg-display--warn {
+  --seg-on: var(--warn, #f87171);
+}
+
+/* 1桁の枠。セグメントの絶対配置の基準になる */
+.seg-digit {
+  position: relative;
+  width: 0.6em;
+  height: 1.1em;
+  margin: 0 0.06em;
+}
+
+/* セグメント共通 */
+.seg-digit i {
+  position: absolute;
+  background: var(--seg-off);
+  border-radius: 0.08em;
+  transition: background-color 120ms linear, box-shadow 120ms linear;
+}
+
+.seg-digit i.on {
+  background: var(--seg-on);
+  box-shadow: var(--seg-glow);
+}
+
+/* 横セグメント (a: 上, g: 中, d: 下) */
+.seg-digit i.seg-a,
+.seg-digit i.seg-g,
+.seg-digit i.seg-d {
+  left: 0.08em;
+  width: 0.44em;
+  height: 0.09em;
+}
+.seg-digit i.seg-a {
+  top: 0;
+}
+.seg-digit i.seg-g {
+  top: 0.505em;
+}
+.seg-digit i.seg-d {
+  top: 1.01em;
+}
+
+/* 縦セグメント (f,b: 上半分 / e,c: 下半分) */
+.seg-digit i.seg-f,
+.seg-digit i.seg-b,
+.seg-digit i.seg-e,
+.seg-digit i.seg-c {
+  width: 0.09em;
+  height: 0.46em;
+}
+.seg-digit i.seg-f {
+  left: 0;
+  top: 0.06em;
+}
+.seg-digit i.seg-b {
+  left: 0.51em;
+  top: 0.06em;
+}
+.seg-digit i.seg-e {
+  left: 0;
+  top: 0.56em;
+}
+.seg-digit i.seg-c {
+  left: 0.51em;
+  top: 0.56em;
+}
+
+/* コロン区切り */
+.seg-colon {
+  position: relative;
+  width: 0.18em;
+  height: 1.1em;
+}
+.seg-colon i {
+  position: absolute;
+  left: 0;
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  background: var(--seg-on);
+  box-shadow: var(--seg-glow);
+}
+.seg-colon i.dot-top {
+  top: 0.32em;
+}
+.seg-colon i.dot-bottom {
+  top: 0.66em;
+}
+
+/* マイナス記号などの単独セグメント（中央バーのみ点灯） */
+.seg-digit.seg-sign i.seg-g {
+  background: var(--seg-on);
+  box-shadow: var(--seg-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-digit i,
+  .seg-colon i {
+    transition: none;
+  }
+}
