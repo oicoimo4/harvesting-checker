@@ -9,26 +9,27 @@ export interface NetworkConfig {
   nodeCandidates: string[];
 }
 
-// NOTE: 公開ノードは流動的。ここはあくまで初期候補で、UI からユーザーが
-// 任意ノードURLを手入力できるようにしてある（config/constants.ts も参照）。
-// selectHealthyNode により先頭から順に /node/health で疎通確認を行う。
-// 必ず https:// ノードを使用すること（Mixed Content 防止）。
+// NOTE: 公開ノードは流動的。ここは初期候補で、UI からユーザーが任意ノードURLを手入力できる。
+// 既定ノードはこのリストから「ランダム」に選ばれ（負荷分散・特定ノードへの集中回避）、
+// 接続不可なら selectHealthyNode が他候補へフォールバックする。
+// 必ず https://（+ wss://）・CORS 許可ノードを使用すること（Mixed Content / CORS 対策）。
 export const NETWORKS: Record<NetworkName, NetworkConfig> = {
   mainnet: {
     name: 'mainnet',
     xymMosaicId: '6BED913FA20223F8',
+    // いずれも health 200・CORS 許可を確認済みの公開ノード
     nodeCandidates: [
-      // 実運用では稼働中の https ノードに差し替えること
-      'https://symbol-node.example.com:3001',
-      'https://symbol-node2.example.com:3001',
+      'https://sym-main-01.opening-line.jp:3001',
+      'https://vmi2130738.contaboserver.net:3001',
+      'https://symbol-main-1.nemtus.com:3001',
     ],
   },
   testnet: {
     name: 'testnet',
     xymMosaicId: '72C0212E67A08BCE',
     nodeCandidates: [
+      // 実運用では稼働中の testnet ノードに差し替えること
       'https://testnet-node.example.com:3001',
-      'https://testnet-node2.example.com:3001',
     ],
   },
 };
@@ -36,8 +37,19 @@ export const NETWORKS: Record<NetworkName, NetworkConfig> = {
 export const ACTIVE_NETWORK: NetworkName =
   (import.meta.env.VITE_NETWORK as NetworkName) ?? 'mainnet';
 
+/** 候補リストからランダムに1つノードURLを選ぶ（負荷分散用） */
+export function randomNodeUrl(network: NetworkName): string {
+  const list = NETWORKS[network].nodeCandidates;
+  if (list.length === 0) return '';
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+/**
+ * 既定ノードURL。VITE_DEFAULT_NODE_URL が指定されていればそれを優先（明示上書き）、
+ * 無ければ候補リストからランダムに選ぶ。
+ */
 export function defaultNodeUrl(network: NetworkName): string {
   const fromEnv = import.meta.env.VITE_DEFAULT_NODE_URL as string | undefined;
   if (fromEnv) return fromEnv;
-  return NETWORKS[network].nodeCandidates[0];
+  return randomNodeUrl(network);
 }

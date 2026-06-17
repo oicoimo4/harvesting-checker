@@ -17,6 +17,15 @@ interface Result {
   actual: HarvestActual | null;
 }
 
+/** Fisher-Yates シャッフル（フォールバックノードの順序をランダム化して負荷分散） */
+function shuffle<T>(arr: T[]): T[] {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 /**
  * アドレス検証 → アカウント情報 + ネットワークパラメータ取得 → 目安計算 までを束ねる。
  * UI 非依存のロジックは domain / infrastructure 側にあり、ここは結線のみ。
@@ -41,9 +50,10 @@ export function useHarvestEstimate() {
 
       setLoading(true);
       try {
-        // ユーザー指定ノードを最優先し、応答しなければ候補ノードへ自動フォールバック。
-        // 候補は重複を除いて順に /node/health で疎通確認する。
-        const candidates = [nodeUrl, ...NETWORKS[network].nodeCandidates].filter(
+        // ユーザー/既定ノードを最優先し、応答しなければ候補ノードへ自動フォールバック。
+        // フォールバック先は毎回シャッフルして特定ノードへの集中を避ける（負荷分散）。
+        const fallbacks = shuffle([...NETWORKS[network].nodeCandidates]);
+        const candidates = [nodeUrl, ...fallbacks].filter(
           (url, i, arr) => arr.indexOf(url) === i,
         );
         const healthyUrl = await selectHealthyNode(candidates);

@@ -30,6 +30,11 @@ function loadTab(): TabId {
   return loadString(STORAGE_KEYS.activeTab) === 'watch' ? 'watch' : 'config';
 }
 
+function loadSoundEnabled(): boolean {
+  // 未設定（null）なら既定で ON
+  return loadString(STORAGE_KEYS.soundEnabled) !== 'off';
+}
+
 interface AppState {
   network: NetworkName;
   nodeUrl: string;
@@ -45,6 +50,8 @@ interface AppState {
   lastResult: HarvestResultSnapshot | null;
   /** 監視を開始した時刻(epoch ms)。カウントダウンの基準フォールバックに使う */
   watchStartedAt: number | null;
+  /** 検知時に効果音を鳴らすか（localStorage 永続。既定 ON） */
+  soundEnabled: boolean;
 
   setNodeUrl: (url: string) => void;
   setAddress: (addr: string) => void;
@@ -57,6 +64,7 @@ interface AppState {
   setActiveTab: (t: TabId) => void;
   setLastResult: (r: HarvestResultSnapshot | null) => void;
   setWatchStartedAt: (t: number | null) => void;
+  setSoundEnabled: (on: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -69,6 +77,7 @@ export const useAppStore = create<AppState>((set) => ({
   activeTab: loadTab(),
   lastResult: null,
   watchStartedAt: null,
+  soundEnabled: loadSoundEnabled(),
 
   setNodeUrl: (url) => {
     saveString(STORAGE_KEYS.nodeUrl, url);
@@ -92,4 +101,8 @@ export const useAppStore = create<AppState>((set) => ({
   },
   setLastResult: (r) => set({ lastResult: r }),
   setWatchStartedAt: (t) => set({ watchStartedAt: t }),
+  setSoundEnabled: (on) => {
+    saveString(STORAGE_KEYS.soundEnabled, on ? 'on' : 'off');
+    set({ soundEnabled: on });
+  },
 }));

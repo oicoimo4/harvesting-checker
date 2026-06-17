@@ -30,6 +30,7 @@ const ja = {
 
   /* --- ノード --- */
   nodeUrl: 'ノード URL（https 必須）',
+  randomNodeTitle: 'リストからランダムなノードに切替',
 
   /* --- アドレス入力 --- */
   addressPlaceholder: 'Symbol アドレス (例: NABC...)',
@@ -57,6 +58,7 @@ const ja = {
   actualLastLabel: '直近のハーベスト',
   actualThisMonthLabel: '今月のハーベスト回数',
   actualCountUnit: '回',
+  actualThisMonthEstimatedSuffix: '（実測レートからの推定）',
   estimateModelLabel: '— 参考: 予想モデル —',
 
   /* --- ImportanceCard --- */
@@ -81,6 +83,7 @@ const ja = {
   watchingStart: '監視を開始',
   watchingStop: '監視を停止',
   watchingNote: '監視中… このタブを開いたままにしてください（タブを閉じると検知できません）。',
+  soundNotifyLabel: '🔊 検知時に音で知らせる',
 
   /* --- HarvestLogTimeline --- */
   harvestLogTitle: '当選履歴',

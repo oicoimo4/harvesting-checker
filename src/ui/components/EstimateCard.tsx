@@ -6,7 +6,12 @@
 import { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { HarvestActual, HarvestEstimate } from '@/domain/types';
-import { formatInterval, formatPercent, formatImportanceAsXym } from '@/lib/format';
+import { formatInterval, formatFrequency, formatPercent, formatImportanceAsXym } from '@/lib/format';
+
+/** 月100回以上（≒1日3.3回以上）の高頻度か。高頻度は「1日に約N回」を静的表示する */
+function isHighFrequency(intervalSeconds: number): boolean {
+  return Number.isFinite(intervalSeconds) && intervalSeconds > 0 && 86_400 / intervalSeconds >= 100 / 30;
+}
 import { useCountUp } from '@/ui/hooks/useCountUp';
 import { t } from '@/lib/i18n';
 
@@ -25,13 +30,21 @@ function useActualDetail(actual: HarvestActual | null | undefined) {
     if (!actual || actual.recentTimestamps.length === 0) return null;
     const lastAt = actual.lastHarvestAt;
     const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const thisMonth = actual.recentTimestamps.filter((ms) => {
-      const d = new Date(ms);
-      return d.getFullYear() === y && d.getMonth() === m;
-    }).length;
-    return { lastAt, thisMonth };
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    // サンプル内の今月分（実数）
+    const exactThisMonth = actual.recentTimestamps.filter((ms) => ms >= startOfMonth).length;
+    // 直近100件サンプルの最古が月初より前なら今月を完全にカバー＝実数。
+    // そうでなければ高頻度で頭打ちなので、実測レート×今月経過日数で推定する。
+    const oldestSample = Math.min(...actual.recentTimestamps);
+    const covered = oldestSample <= startOfMonth;
+
+    if (covered) {
+      return { lastAt, thisMonth: exactThisMonth, thisMonthEstimated: false };
+    }
+    const daysElapsed = (now.getTime() - startOfMonth) / 86_400_000;
+    const estimated = Math.max(exactThisMonth, Math.round(actual.perDay * daysElapsed));
+    return { lastAt, thisMonth: estimated, thisMonthEstimated: true };
   }, [actual]);
 }
 
@@ -67,7 +80,7 @@ export function EstimateCard({ estimate, actual }: Props) {
       {actual && (
         <div className="actual-box">
           <span className="actual-box__label">{t('actualLabel')}</span>
-          <span className="actual-box__value">{formatInterval(actual.intervalSeconds)}</span>
+          <span className="actual-box__value">{formatFrequency(actual.intervalSeconds)}</span>
           <span className="note">
             {t('actualSamplePrefix')}
             {actual.sampleCount}
@@ -79,7 +92,9 @@ export function EstimateCard({ estimate, actual }: Props) {
                 {t('actualLastLabel')}: {new Date(detail.lastAt).toLocaleString('ja-JP')}
               </span>
               <span className="note">
-                {t('actualThisMonthLabel')}: {detail.thisMonth} {t('actualCountUnit')}
+                {t('actualThisMonthLabel')}: {detail.thisMonthEstimated ? '約' : ''}
+                {detail.thisMonth} {t('actualCountUnit')}
+                {detail.thisMonthEstimated && t('actualThisMonthEstimatedSuffix')}
               </span>
             </>
           )}
@@ -90,7 +105,11 @@ export function EstimateCard({ estimate, actual }: Props) {
         <>
           {actual && <p className="note">{t('estimateModelLabel')}</p>}
           <p className="estimate-main">
-            <AnimatedInterval seconds={estimate.expectedSeconds} />
+            {isHighFrequency(estimate.expectedSeconds) ? (
+              formatFrequency(estimate.expectedSeconds)
+            ) : (
+              <AnimatedInterval seconds={estimate.expectedSeconds} />
+            )}
           </p>
           <dl className="kv">
             <dt>{t('probPerBlock')}</dt>

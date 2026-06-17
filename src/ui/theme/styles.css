@@ -110,6 +110,8 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
 /* ========== アドレス入力 ========== */
 
 .address-form { display: flex; gap: 8px; }
+.node-row { display: flex; gap: 8px; }
+.node-row .address-input { flex: 1; }
 .address-input {
   flex: 1;
   padding: 10px 12px;
@@ -314,14 +316,15 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
   color: var(--muted);
 }
 
+/* パルス◯はフロー内に置く（絶対配置だと文字に重なって欠ける）。
+   点滅は transform:scale なのでフロー内でも周囲を押し動かさない。 */
 .status-badge__pulse {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
-  position: absolute;
-  left: 6px;
+  flex-shrink: 0;
 }
 
 /* ========== 通知カード ========== */
@@ -334,6 +337,23 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
   gap: 8px;
 }
 .notification-header h2 { margin: 0; }
+
+/* 音 ON/OFF トグル */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+}
+.sound-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 
 /* ========== importance 値 ========== */
 

@@ -19,6 +19,7 @@ import { HarvestLogTimeline } from '@/ui/components/HarvestLogTimeline';
 import { CelebrationOverlay } from '@/ui/components/CelebrationOverlay';
 import { NetworkToggle } from '@/ui/components/NetworkToggle';
 import { useAppStore } from '@/store/appStore';
+import { randomNodeUrl } from '@/config/networks';
 import { unlockAudio } from '@/ui/sound/harvestSound';
 import { t } from '@/lib/i18n';
 
@@ -128,12 +129,23 @@ export function DashboardPage() {
         <section className="card">
           <label className="field">
             <span>{t('nodeUrl')}</span>
-            <input
-              className="address-input"
-              value={nodeUrl}
-              onChange={(e) => setNodeUrl(e.target.value)}
-              spellCheck={false}
-            />
+            <div className="node-row">
+              <input
+                className="address-input"
+                value={nodeUrl}
+                onChange={(e) => setNodeUrl(e.target.value)}
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                className="btn ghost"
+                title={t('randomNodeTitle')}
+                aria-label={t('randomNodeTitle')}
+                onClick={() => setNodeUrl(randomNodeUrl(network))}
+              >
+                🎲
+              </button>
+            </div>
           </label>
           {insecureNode && <p className="warn">{t('mixedContentWarning')}</p>}
           <AddressInput

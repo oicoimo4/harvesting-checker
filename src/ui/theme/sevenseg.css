@@ -134,17 +134,22 @@
    絶対配置し、中央に揃えて下に並べる。7セグと同じ色変数を使い、消灯時は --seg-off ゴースト。 */
 .seg-colon-dots {
   position: absolute;
-  left: 50%;
-  top: 0.82em; /* 下のコロンドット(0.66em)のさらに下＝コロンの直下 */
+  left: 0.08em; /* コロンの点(left:0,幅0.16em)の中心に合わせる＝右ズレ解消 */
+  bottom: 0; /* 8セグ(数字セル=同じ1.1em高)の下端に下揃え */
   transform: translateX(-50%);
   display: flex;
-  gap: 0.1em;
+  gap: 0.06em;
 }
 .seg-colon-dots i {
-  width: 0.16em;
-  height: 0.16em;
+  /* 親の `.seg-colon i { position:absolute; left:0 }` が子孫にも効いて重なる(右ズレ)のを解除し、
+     flex の通常フローで横並びにする。 */
+  position: static;
+  left: auto;
+  width: 0.12em;
+  height: 0.12em;
   border-radius: 50%;
   background: var(--seg-off);
+  box-shadow: none;
   transition: background-color 120ms linear, box-shadow 120ms linear;
 }
 /* 超過(Soon)時のみ dot1→dot2→dot3 の順に点滅（消灯⇄点灯はセグと同じ色）。 */

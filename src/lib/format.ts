@@ -22,6 +22,28 @@ export function formatInterval(seconds: number): string {
   return `約 ${rounded} ${label}に1回`;
 }
 
+function round1(n: number): number {
+  return n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+}
+
+/**
+ * ハーベスト頻度を可変表示する。
+ * - 月100回以上（≒1日3.3回以上）の高頻度: 「1日に約N回」、さらに多ければ「1時間に約N回」等
+ * - それ未満: 「約N日/時間に1回」（formatInterval）
+ */
+export function formatFrequency(intervalSeconds: number): string {
+  if (!Number.isFinite(intervalSeconds) || intervalSeconds <= 0) return '—';
+  const perDay = 86_400 / intervalSeconds;
+  // 月100回 ≒ 1日 3.33回
+  if (perDay >= 100 / 30) {
+    if (perDay < 24) return `1日に約${round1(perDay)}回`;
+    const perHour = perDay / 24;
+    if (perHour < 60) return `1時間に約${round1(perHour)}回`;
+    return `1分に約${round1(perHour / 60)}回`;
+  }
+  return formatInterval(intervalSeconds);
+}
+
 export function formatPercent(p: number): string {
   if (!Number.isFinite(p)) return '—';
   if (p < 0.0001) return `${(p * 100).toExponential(2)} %`;

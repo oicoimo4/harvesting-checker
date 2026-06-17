@@ -4,6 +4,8 @@
  */
 import { HarvestStatusBadge } from '@/ui/components/HarvestStatusBadge';
 import type { WatchMode } from '@/application/useHarvestWatcher';
+import { useAppStore } from '@/store/appStore';
+import { unlockAudio } from '@/ui/sound/harvestSound';
 import { t } from '@/lib/i18n';
 
 interface Props {
@@ -24,6 +26,9 @@ export function NotificationToggle({
   onRequestPermission,
   onToggleWatch,
 }: Props) {
+  const soundEnabled = useAppStore((s) => s.soundEnabled);
+  const setSoundEnabled = useAppStore((s) => s.setSoundEnabled);
+
   return (
     <div className="card">
       <div className="notification-header">
@@ -39,6 +44,20 @@ export function NotificationToggle({
           {t('notificationRequestBtn')}
         </button>
       )}
+
+      {/* 検知時の効果音 ON/OFF。ON にした操作(user gesture)で AudioContext を解錠しておく。 */}
+      <label className="sound-toggle">
+        <input
+          type="checkbox"
+          checked={soundEnabled}
+          onChange={(e) => {
+            if (e.target.checked) unlockAudio();
+            setSoundEnabled(e.target.checked);
+          }}
+        />
+        <span>{t('soundNotifyLabel')}</span>
+      </label>
+
       <button className="btn" onClick={onToggleWatch} disabled={disabled}>
         {watching ? t('watchingStop') : t('watchingStart')}
       </button>

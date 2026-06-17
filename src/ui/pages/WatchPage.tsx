@@ -26,7 +26,8 @@ export function WatchPage() {
 
   useEffect(() => {
     if (harvestLog.length > prevLogLengthRef.current) {
-      playHarvestChime();
+      // 検知時点の最新のトグル状態を見る（stale closure 回避のため getState）
+      if (useAppStore.getState().soundEnabled) playHarvestChime();
       setCelebrating(true);
       const timer = setTimeout(() => setCelebrating(false), CELEBRATION_DURATION_MS);
       prevLogLengthRef.current = harvestLog.length;
