@@ -498,3 +498,112 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
   top: 0;
   border-radius: 2px;
 }
+
+/* ========== ハーベスト検知の祝福演出（背景レイヤー・多段マーキー） ========== */
+
+/* UI 本体。背景演出より前面に置く。 */
+.app-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* 全画面の背景レイヤー。コンテンツ(.app-content)の背面で HARVEST を上→下へ流す。
+   行ごとに左右交互。z-index:0 で body 背景の上・コンテンツの下に入る。 */
+.hc {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7vh 0;
+  background: none;
+}
+
+/* 1 行ぶんのマーキー */
+.hc-row {
+  width: 100%;
+  overflow: hidden;
+}
+.hc-track {
+  display: inline-flex;
+  white-space: nowrap;
+  /* Safari の合成バグ回避＆滑らかさのためレイヤー昇格しておく */
+  will-change: transform;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.hc-track span {
+  padding-right: 0.4em;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--accent), 0 0 14px rgba(80, 130, 255, 0.5);
+  opacity: 0.4;
+}
+
+/* Symbol 風の六角形ロゴ（中央に重ねて脈動） */
+.hc-logo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent), 0 0 30px var(--accent);
+  opacity: 0.5;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* アニメーション。検知時の祝福演出は OS の「視差効果を減らす」設定に関わらず常に動かす
+   （ユーザー要望により prefers-reduced-motion の尊重をあえて外している）。 */
+.hc-row--ltr .hc-track {
+  -webkit-animation: hc-ltr 30s linear infinite;
+  animation: hc-ltr 30s linear infinite;
+}
+.hc-row--rtl .hc-track {
+  -webkit-animation: hc-rtl 30s linear infinite;
+  animation: hc-rtl 30s linear infinite;
+}
+.hc-logo {
+  -webkit-animation: hc-pulse 1.1s ease-in-out infinite;
+  animation: hc-pulse 1.1s ease-in-out infinite;
+}
+@-webkit-keyframes hc-ltr {
+  from { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+  to { -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
+}
+@keyframes hc-ltr {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@-webkit-keyframes hc-rtl {
+  from { -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
+  to { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes hc-rtl {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@-webkit-keyframes hc-pulse {
+  0%, 100% { -webkit-transform: scale(1); transform: scale(1); opacity: 0.42; }
+  50% { -webkit-transform: scale(1.12); transform: scale(1.12); opacity: 0.6; }
+}
+@keyframes hc-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.42; }
+  50% { transform: scale(1.12); opacity: 0.6; }
+}
