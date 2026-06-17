@@ -67,21 +67,24 @@ function CountdownPanelActive({
   return (
     <div className="card countdown-panel">
       <p className="countdown-panel__label">{label}</p>
-      {/* カウントダウンと同じ6桁パネル＋専用ドットセグ(...)を常設。
+      {/* カウントダウンと同じ6桁パネル。2つ目のコロン直下に専用ドットセグ(...)を常設。
           通常時: 時刻を表示し、ドットは消灯ゴースト。
-          超過時: 右4桁で Soon を点灯（左2桁・コロンは消灯ゴースト）、ドットを順次点灯。 */}
-      <div className="seg-soon">
-        {overdue ? (
-          <SevenSegDisplay text="  :So:on" color="warn" colonsOff />
-        ) : (
-          <SevenSegDisplay text={`${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`} color="accent" />
-        )}
-        <span className={`seg-dots${overdue ? ' seg-dots--active' : ''}`} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
+          超過時: 左4桁で Soon を点灯（右2桁・コロンは消灯ゴースト）、ドットを順次点滅。 */}
+      {overdue ? (
+        <SevenSegDisplay
+          text="So:on:  "
+          color="warn"
+          colonsOff
+          dotsUnderSecondColon
+          dotsActive
+        />
+      ) : (
+        <SevenSegDisplay
+          text={`${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`}
+          color="accent"
+          dotsUnderSecondColon
+        />
+      )}
       <p className="note">
         {t('countdownChancePrefix')}
         {formatPercent(result.estimate.chanceWithin24h)}

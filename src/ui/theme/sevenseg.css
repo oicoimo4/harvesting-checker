@@ -130,51 +130,34 @@
   box-shadow: none;
 }
 
-/* カウントダウン/Soon 共通パネル: セグ表示＋専用ドットセグ(...)を同じ背景に同居させる。
-   ドットも7セグと同じ色変数(--seg-on/off/glow)を使う「専用ドットセグ」。 */
-.seg-soon {
-  --seg-on: var(--warn, #f87171);
-  --seg-off: rgba(255, 255, 255, 0.08);
-  --seg-glow: 0 0 6px var(--seg-on), 0 0 14px var(--seg-on);
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 0.3em;
-  padding: 0.3em 0.5em;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 0.4em;
-  line-height: 1;
+/* 1つ目のコロン直下に置く専用ドットセグ(...)。コロン要素(position:relative)基準で
+   絶対配置し、中央に揃えて下に並べる。7セグと同じ色変数を使い、消灯時は --seg-off ゴースト。 */
+.seg-colon-dots {
+  position: absolute;
+  left: 50%;
+  top: 0.82em; /* 下のコロンドット(0.66em)のさらに下＝コロンの直下 */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.1em;
 }
-/* 内側のセグ表示は親パネルを共有（自前パネル/余白は消す） */
-.seg-soon .seg-display {
-  background: transparent;
-  padding: 0;
-}
-
-/* 専用ドットセグ(...)。常設で、消灯時は --seg-off のゴースト。下揃え・小さめ。 */
-.seg-dots {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 0.16em;
-  padding-bottom: 0.16em;
-}
-.seg-dots i {
-  width: 0.18em;
-  height: 0.18em;
+.seg-colon-dots i {
+  width: 0.16em;
+  height: 0.16em;
   border-radius: 50%;
   background: var(--seg-off);
   transition: background-color 120ms linear, box-shadow 120ms linear;
 }
-/* 超過(Soon)時のみ dot1→dot2→dot3 の順に点灯（消灯⇄点灯はセグと同じ色）。 */
-.seg-dots--active i {
+/* 超過(Soon)時のみ dot1→dot2→dot3 の順に点滅（消灯⇄点灯はセグと同じ色）。 */
+.seg-colon-dots--active i {
   animation: seg-dot-seq 1.2s infinite;
 }
-.seg-dots--active i:nth-child(1) {
+.seg-colon-dots--active i:nth-child(1) {
   animation-delay: 0s;
 }
-.seg-dots--active i:nth-child(2) {
+.seg-colon-dots--active i:nth-child(2) {
   animation-delay: 0.4s;
 }
-.seg-dots--active i:nth-child(3) {
+.seg-colon-dots--active i:nth-child(3) {
   animation-delay: 0.8s;
 }
 @keyframes seg-dot-seq {
@@ -190,7 +173,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seg-dots--active i {
+  .seg-colon-dots--active i {
     animation: none;
     background: var(--seg-on);
     box-shadow: var(--seg-glow);

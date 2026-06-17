@@ -9,12 +9,16 @@ import '@/ui/theme/sevenseg.css';
 export type SevenSegColor = 'accent' | 'warn';
 
 interface Props {
-  /** 表示したい文字列。例: "12:34:56" / "  :So:on" */
+  /** 表示したい文字列。例: "12:34:56" / "So:on:  " */
   text: string;
   /** グローの色。'accent' は通常、'warn' は超過中などの強調 */
   color?: SevenSegColor;
   /** コロン(:)を消灯（薄いゴーストのみ）にする。Soon 表示用 */
   colonsOff?: boolean;
+  /** 2つ目のコロンの直下に専用ドットセグ(...)を置く */
+  dotsUnderSecondColon?: boolean;
+  /** 上記ドットを順次点滅させる（false のときは消灯ゴースト） */
+  dotsActive?: boolean;
 }
 
 type SegKey = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g';
@@ -54,17 +58,36 @@ function DigitGlyph({ ch }: { ch: string }) {
   );
 }
 
-function ColonGlyph() {
+function ColonGlyph({ dots }: { dots?: { active: boolean } }) {
   return (
     <span className="seg-colon" aria-hidden="true">
       <i className="dot-top" />
       <i className="dot-bottom" />
+      {dots && (
+        <span className={`seg-colon-dots${dots.active ? ' seg-colon-dots--active' : ''}`}>
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
     </span>
   );
 }
 
-export function SevenSegDisplay({ text, color = 'accent', colonsOff = false }: Props) {
+export function SevenSegDisplay({
+  text,
+  color = 'accent',
+  colonsOff = false,
+  dotsUnderSecondColon = false,
+  dotsActive = false,
+}: Props) {
   const chars = text.split('');
+  // 2つ目のコロンの位置（無ければ1つ目）にドットを置く
+  const colonIndices = chars.reduce<number[]>((acc, c, i) => {
+    if (c === ':') acc.push(i);
+    return acc;
+  }, []);
+  const dotsColonIndex = colonIndices[1] ?? colonIndices[0] ?? -1;
   const cls = [
     'seg-display',
     color === 'warn' ? 'seg-display--warn' : '',
@@ -76,7 +99,10 @@ export function SevenSegDisplay({ text, color = 'accent', colonsOff = false }: P
     <span className={cls} role="timer" aria-label={text}>
       {chars.map((ch, i) =>
         ch === ':' ? (
-          <ColonGlyph key={i} />
+          <ColonGlyph
+            key={i}
+            dots={dotsUnderSecondColon && i === dotsColonIndex ? { active: dotsActive } : undefined}
+          />
         ) : (
           <DigitGlyph key={i} ch={ch in SEG_MAP ? ch : ' '} />
         ),
