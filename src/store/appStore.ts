@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ACTIVE_NETWORK, defaultNodeUrl, type NetworkName } from '@/config/networks';
+import { ACTIVE_NETWORK, defaultNodeUrl, randomNodeUrl, type NetworkName } from '@/config/networks';
 import { STORAGE_KEYS } from '@/config/constants';
 import { loadString, saveString } from '@/lib/persist';
 import type { AccountInfo, HarvestActual, HarvestEstimate, NetworkParams } from '@/domain/types';
@@ -90,7 +90,10 @@ export const useAppStore = create<AppState>((set) => ({
   setWatching: (watching) => set({ watching }),
   pushHarvest: (e) => set((s) => ({ harvestLog: [e, ...s.harvestLog].slice(0, 100) })),
   setNetwork: (network) => {
-    const url = defaultNodeUrl(network);
+    // 明示的なネットワーク切替時は、そのネットワークの候補から選ぶ。
+    // defaultNodeUrl だと env(VITE_DEFAULT_NODE_URL) が特定ネットワークに固定され、
+    // 切替えてもノードが変わらないため randomNodeUrl を使う。
+    const url = randomNodeUrl(network);
     saveString(STORAGE_KEYS.nodeUrl, url);
     set({ network, nodeUrl: url });
   },
