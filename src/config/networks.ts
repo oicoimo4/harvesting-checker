@@ -27,9 +27,11 @@ export const NETWORKS: Record<NetworkName, NetworkConfig> = {
   testnet: {
     name: 'testnet',
     xymMosaicId: '72C0212E67A08BCE',
+    // いずれも health 200・CORS 許可を確認済みの公開 testnet ノード
     nodeCandidates: [
-      // 実運用では稼働中の testnet ノードに差し替えること
-      'https://testnet-node.example.com:3001',
+      'https://sym-test-01.opening-line.jp:3001',
+      'https://sym-test-03.opening-line.jp:3001',
+      'https://2.dusanjp.com:3001',
     ],
   },
 };
