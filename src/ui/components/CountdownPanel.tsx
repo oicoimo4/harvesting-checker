@@ -62,14 +62,26 @@ function CountdownPanelActive({
     );
   }
 
-  // 予想時刻を過ぎたら（確率的に「そろそろ」）同じ7セグ表示で Soon を出す。
-  const text = overdue ? 'Soon' : `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
   const label = overdue ? t('countdownOverdueLabel') : t('countdownUntilLabel');
 
   return (
     <div className="card countdown-panel">
       <p className="countdown-panel__label">{label}</p>
-      <SevenSegDisplay text={text} color={overdue ? 'warn' : 'accent'} />
+      {/* カウントダウンと同じ6桁パネル＋専用ドットセグ(...)を常設。
+          通常時: 時刻を表示し、ドットは消灯ゴースト。
+          超過時: 右4桁で Soon を点灯（左2桁・コロンは消灯ゴースト）、ドットを順次点灯。 */}
+      <div className="seg-soon">
+        {overdue ? (
+          <SevenSegDisplay text="  :So:on" color="warn" colonsOff />
+        ) : (
+          <SevenSegDisplay text={`${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`} color="accent" />
+        )}
+        <span className={`seg-dots${overdue ? ' seg-dots--active' : ''}`} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
       <p className="note">
         {t('countdownChancePrefix')}
         {formatPercent(result.estimate.chanceWithin24h)}
