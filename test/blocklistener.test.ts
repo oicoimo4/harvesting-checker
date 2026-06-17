@@ -42,6 +42,7 @@ function makeParams(height: bigint): NetworkParams {
     minHarvesterBalanceMicro: 10_000_000_000n,
     difficulty: 1_000n,
     difficultyReference: 1_000n,
+    epochAdjustmentMs: 0,
   };
 }
 

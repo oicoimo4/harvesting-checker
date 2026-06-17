@@ -42,6 +42,11 @@ export interface NetworkParams {
    * 取得できた場合は difficulty 推定より優先して確率の分母に使う。未取得は undefined。
    */
   harvestingPowerRaw?: bigint;
+  /**
+   * ネットワークの epochAdjustment（ミリ秒）。block.timestamp(nemesis起点ms) を
+   * 実時刻(epoch ms)へ変換するのに使う: realEpochMs = epochAdjustmentMs + block.timestamp。
+   */
+  epochAdjustmentMs: number;
 }
 
 /** WebSocket / ポーリングで得られるブロックヘッダ（検知に必要な分のみ） */
@@ -76,12 +81,12 @@ export interface HarvestEstimate {
 export interface HarvestActual {
   /** 集計に使ったブロック数（直近 N 件） */
   sampleCount: number;
-  /** 集計対象が広がったブロック高レンジ（現在高 - 最古サンプル高） */
-  windowBlocks: number;
-  /** 実測の 1 日あたりハーベスト数 */
+  /** 実測の 1 日あたりハーベスト数（実時刻ベース） */
   perDay: number;
-  /** 実測の期待間隔（秒） */
+  /** 実測の期待間隔（秒、実時刻ベース） */
   intervalSeconds: number;
-  /** 最後にハーベストしたブロック高 */
-  lastHeight: bigint;
+  /** 最後にハーベストした実時刻（epoch ms、ブロックtimestampから厳密に算出） */
+  lastHarvestAt: number;
+  /** 集計に使った各ハーベストの実時刻（epoch ms、昇順）。直近日時・今月回数の算出に使う */
+  recentTimestamps: number[];
 }

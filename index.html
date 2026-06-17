@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      CSP（多層防御）。このアプリ固有の必須緩和:
+        - script-src 'wasm-unsafe-eval': symbol-crypto-wasm の WASM 実行に必要
+        - style-src 'unsafe-inline': framer-motion / React のインライン style 属性に必要
+        - connect-src https: wss:: ノードURLがユーザー設定（任意ホスト）のため広めに許可
+          （http/ws は遮断＝Mixed Content 方針と一致）。nodewatch(https) もこれで許可される
+      インライン <script> 注入は遮断（script-src に 'unsafe-inline' を入れない）。
+      frame-ancestors は meta では効かない（HTTPヘッダ必須）ため省略。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <title>Symbol ハーベスト目安チェッカー</title>
   </head>
   <body>

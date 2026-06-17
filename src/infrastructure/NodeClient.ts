@@ -63,6 +63,9 @@ export class NodeClient implements NodeClientPort {
       /* difficulty が取れなければ参加率100%扱い */
     }
 
+    // epochAdjustment（例 "1615853185s"）→ ms。block.timestamp を実時刻へ変換するのに使う。
+    const epochAdjustmentMs = parseDurationSeconds(props.network?.epochAdjustment, 0) * 1000;
+
     return {
       blockTargetSeconds: parseDurationSeconds(c.blockGenerationTargetTime, FALLBACK_BLOCK_TARGET_SECONDS),
       importanceGrouping: Number(parseU64(c.importanceGrouping) || BigInt(FALLBACK_IMPORTANCE_GROUPING)),
@@ -71,6 +74,7 @@ export class NodeClient implements NodeClientPort {
       height,
       difficulty,
       difficultyReference: DIFFICULTY_REFERENCE,
+      epochAdjustmentMs,
     };
   }
 
@@ -104,13 +108,18 @@ export class NodeClient implements NodeClientPort {
   }
 
   /**
-   * 指定した署名公開鍵が実際に獲得したブロック高（直近 sampleSize 件）を返す。
+   * 指定した署名公開鍵が実際に獲得したブロックの「実時刻(epoch ms)」配列（直近 sampleSize 件）を返す。
+   * block.timestamp(nemesis起点ms) を epochAdjustmentMs で実時刻へ変換する。
    * 委任ハーベストでは linked/node のリモート鍵が署名者になるためそれらを渡す。
    * /blocks?signerPublicKey= 検索が無効なノードでは空配列を返す（実測表示をスキップ）。
    * NodeClientPort には載せない（class 固有。テストモックを壊さないため）。
    */
-  async getRecentHarvestHeights(signerKeys: string[], sampleSize = 100): Promise<bigint[]> {
-    const seen = new Set<string>();
+  async getRecentHarvestTimestamps(
+    signerKeys: string[],
+    epochAdjustmentMs: number,
+    sampleSize = 100,
+  ): Promise<number[]> {
+    const byHeight = new Map<string, number>(); // height -> epoch ms（重複排除）
     for (const key of signerKeys) {
       if (!key) continue;
       try {
@@ -119,13 +128,16 @@ export class NodeClient implements NodeClientPort {
         );
         for (const e of j.data ?? []) {
           const h = e?.block?.height;
-          if (h != null) seen.add(parseU64(h).toString());
+          const ts = e?.block?.timestamp;
+          if (h != null && ts != null) {
+            byHeight.set(parseU64(h).toString(), epochAdjustmentMs + Number(parseU64(ts)));
+          }
         }
       } catch {
         /* 検索エンドポイントが無効なら無視（実測は出さない） */
       }
     }
-    return [...seen].map((s) => BigInt(s));
+    return [...byHeight.values()];
   }
 }
 

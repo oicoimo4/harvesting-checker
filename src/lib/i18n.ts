@@ -53,7 +53,10 @@ const ja = {
   // 実測頻度（A）
   actualLabel: '実測頻度（直近の実績）',
   actualSamplePrefix: '直近 ',
-  actualSampleSuffix: ' 件のハーベスト実績から算出（最も正確）',
+  actualSampleSuffix: ' 件のハーベスト実績から算出',
+  actualLastLabel: '直近のハーベスト',
+  actualThisMonthLabel: '今月のハーベスト回数',
+  actualCountUnit: '回',
   estimateModelLabel: '— 参考: 予想モデル —',
 
   /* --- ImportanceCard --- */

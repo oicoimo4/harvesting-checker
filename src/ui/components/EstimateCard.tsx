@@ -3,6 +3,7 @@
  * framer-motion でカード出現、数値カウントアップ（useCountUp 経由）。
  * `prefers-reduced-motion` を尊重する。
  */
+import { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { HarvestActual, HarvestEstimate } from '@/domain/types';
 import { formatInterval, formatPercent, formatImportanceAsXym } from '@/lib/format';
@@ -13,6 +14,25 @@ interface Props {
   estimate: HarvestEstimate;
   /** 実測のハーベスト頻度（履歴がある場合のみ）。あれば予想より優先して見せる */
   actual?: HarvestActual | null;
+}
+
+/**
+ * 実績の実時刻(epoch ms)配列から「直近のハーベスト日時」と「今月のハーベスト回数」を求める。
+ * ブロック timestamp 由来なので厳密。
+ */
+function useActualDetail(actual: HarvestActual | null | undefined) {
+  return useMemo(() => {
+    if (!actual || actual.recentTimestamps.length === 0) return null;
+    const lastAt = actual.lastHarvestAt;
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const thisMonth = actual.recentTimestamps.filter((ms) => {
+      const d = new Date(ms);
+      return d.getFullYear() === y && d.getMonth() === m;
+    }).length;
+    return { lastAt, thisMonth };
+  }, [actual]);
 }
 
 /** カウントアップした数値を formatPercent に渡すためのラッパー */
@@ -31,6 +51,7 @@ function AnimatedInterval({ seconds }: { seconds: number }) {
 
 export function EstimateCard({ estimate, actual }: Props) {
   const reduced = useReducedMotion();
+  const detail = useActualDetail(actual);
 
   return (
     <motion.div
@@ -52,6 +73,16 @@ export function EstimateCard({ estimate, actual }: Props) {
             {actual.sampleCount}
             {t('actualSampleSuffix')}
           </span>
+          {detail && (
+            <>
+              <span className="note">
+                {t('actualLastLabel')}: {new Date(detail.lastAt).toLocaleString('ja-JP')}
+              </span>
+              <span className="note">
+                {t('actualThisMonthLabel')}: {detail.thisMonth} {t('actualCountUnit')}
+              </span>
+            </>
+          )}
         </div>
       )}
 

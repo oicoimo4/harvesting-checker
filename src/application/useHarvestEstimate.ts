@@ -68,8 +68,11 @@ export function useHarvestEstimate() {
           (k): k is string => !!k,
         );
         if (harvesterKeys.length > 0) {
-          const heights = await client.getRecentHarvestHeights(harvesterKeys);
-          actual = computeActualRate(heights, params.height, params.blockTargetSeconds);
+          const times = await client.getRecentHarvestTimestamps(
+            harvesterKeys,
+            params.epochAdjustmentMs,
+          );
+          actual = computeActualRate(times);
         }
 
         const r = { account, params: netWithPower, estimate, actual };

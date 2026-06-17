@@ -4,11 +4,10 @@
  * カウントダウンは「最後にハーベストした時刻 + 予想間隔」までの残り時間。
  * 基準時刻(base)の優先順位:
  *   1) ライブ検知したハーベスト時刻 harvestLog[0].at（監視中に当選を観測した場合）
- *   2) チェーン上の最後のハーベスト時刻（actual.lastHeight から逆算。起動直後でも効く）
+ *   2) チェーン上の最後のハーベスト実時刻 actual.lastHarvestAt（ブロックtimestampから厳密）
  *   3) 監視開始時刻 → 4) 現在時刻
  * interval は実測(actual.intervalSeconds)があれば優先し、無ければ予想(estimate.expectedSeconds)。
  */
-import { useMemo } from 'react';
 import type { HarvestEvent, HarvestResultSnapshot } from '@/store/appStore';
 import { useHarvestCountdown } from '@/ui/hooks/useHarvestCountdown';
 import { SevenSegDisplay } from '@/ui/components/SevenSegDisplay';
@@ -27,18 +26,8 @@ function pad2(n: number): string {
 
 export function CountdownPanel({ result, harvestLog, watchStartedAt }: Props) {
   const interval = result.actual?.intervalSeconds ?? result.estimate.expectedSeconds;
-
-  // チェーン上の最後のハーベスト時刻を逆算（result 取得時点を基準に、最後の当選ブロックからの
-  // 経過ブロック数 × ブロック時間で推定）。result が変わった時だけ再計算して安定させる。
-  const lastHarvestAtFromChain = useMemo(() => {
-    const a = result.actual;
-    if (!a) return null;
-    const blocksSince = Number(result.params.height - a.lastHeight);
-    if (!(blocksSince >= 0)) return null;
-    return Date.now() - blocksSince * result.params.blockTargetSeconds * 1000;
-  }, [result]);
-
-  const base = harvestLog[0]?.at ?? lastHarvestAtFromChain ?? watchStartedAt ?? Date.now();
+  const base =
+    harvestLog[0]?.at ?? result.actual?.lastHarvestAt ?? watchStartedAt ?? Date.now();
 
   const ineligible =
     result.estimate.eligible === false || !Number.isFinite(interval) || interval <= 0;
@@ -73,8 +62,8 @@ function CountdownPanelActive({
     );
   }
 
-  // 予想時刻を過ぎたら（確率的に「そろそろ」）同じ7セグ表示で SOON を出す。
-  const text = overdue ? 'SOON' : `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+  // 予想時刻を過ぎたら（確率的に「そろそろ」）同じ7セグ表示で Soon を出す。
+  const text = overdue ? 'Soon' : `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
   const label = overdue ? t('countdownOverdueLabel') : t('countdownUntilLabel');
 
   return (
