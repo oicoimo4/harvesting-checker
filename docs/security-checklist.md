@@ -33,3 +33,27 @@
 ## 結論
 
 クライアント単体・秘密情報なし・XSS 対策済み・Mixed Content ガードありで、**Phase 4 ゲートをクリア**。納品（Phase 5）へ進行可。
+
+---
+
+## 追補セキュリティレビュー記録（2026-06-18）
+
+タブUI／検知演出／着金音(m4a)／ノード切替・Safari 対応 等を追加後の再レビュー結果。**出荷ブロッカーとなる脆弱性なし。**
+
+### 確認済み（良好）
+- **XSS シンクなし**を再確認（`innerHTML`/`dangerouslySetInnerHTML`/`eval`/`new Function` いずれも不使用、表示は React エスケープ経由）。
+- **外部データの安全な扱い**: nodewatch HTML は `JSON.parse`＋正規表現で**数値のみ**抽出（`parseHarvestingPower`、失敗は null）。ノード REST/WS 応答も数値/文字列として消費し HTML 化しない。
+- **CSP（index.html meta）**: `default-src 'self'` / `script-src 'self' 'wasm-unsafe-eval'` / `style-src 'self' 'unsafe-inline'` / `img-src 'self' data:` / `connect-src 'self' https: wss:` / `object-src 'none'` / `base-uri 'self'` / `form-action 'none'`。インライン `<script>` は遮断。
+- **秘密情報なし**: `.env` は未トラッキング（公開ノード URL のみ）。鍵/トークン類のトラッキングファイル無し。
+- **秘密鍵・署名の不在**: 署名生成も**検証も行わない**（アドレス検証＝チェックサム、`publicKeyToAddress`＝ハッシュのみ）。
+
+### 指摘事項
+| 重大度 | 項目 | 内容 / 対応方針 |
+| --- | --- | --- |
+| Low | 依存の脆弱性 (`npm audit`: 5件) | bitcore-lib/bitcore-mnemonic(4件) は `vite.config` で空スタブ alias 済みのため**本番バンドルに不在**（`dist` grep で確認）。残る `elliptic`(GHSA-848j-6mx2-7j84) はバンドルに含まれるが、本アプリは**署名処理を一切実行しない**ため脆弱パス未到達。衛生上 `npm audit fix`（非破壊）を推奨。 |
+| Info | `connect-src https: wss:` が広い | ノード URL がユーザー任意指定のため。ブラウザ内・無認証・読み取り専用で SSRF にならず妥当（カスタムノード機能とのトレードオフ）。 |
+| Info | クリックジャッキング保護が限定的 | `frame-ancestors` は HTTP ヘッダ必須で GitHub Pages では設定不可。認証・操作対象資産が無いため実害ほぼ無し。 |
+| Low | 悪意あるノード応答 | 最悪でも誤目安/誤検知のみ。鍵・資金が無く金銭被害なし。応答は `parseU64` 等で数値化して吸収済み。 |
+
+### 既知事項メモ
+- `elliptic` は symbol-sdk 経由でバンドルされるが、本アプリは署名生成/検証を行わないため当該脆弱性は**未到達**。symbol-sdk 更新時に解消見込み。
