@@ -1,12 +1,14 @@
 /**
  * ハーベスト検知時の効果音。
  *
- * 既定では公式 Symbol ウォレットの ding2.ogg を再生する（リポジトリに同梱・オフライン動作）。
+ * 既定では公式 Symbol ウォレットの ding 音を再生する（リポジトリに同梱・オフライン動作）。
+ * 元データは ogg だが Safari(WebKit) は Vorbis を decodeAudioData できないため、全ブラウザで
+ * 鳴る AAC(.m4a) に変換して同梱している。
  * ブラウザの自動再生制約のため、監視ON/タブ切替/音トグル等の user gesture 内で unlockAudio() を
  * 呼んで AudioContext を解錠し、その際に ding をデコードして用意しておく。
- * ogg をデコードできないブラウザ（Safari 等）では合成音にフォールバックする。未解錠なら無音。
+ * 万一デコードに失敗した場合は合成音にフォールバックする。未解錠なら無音。
  */
-import dingUrl from './ding2.ogg';
+import dingUrl from './ding2.m4a';
 
 let ctx: AudioContext | null = null;
 let dingBuffer: AudioBuffer | null = null;
