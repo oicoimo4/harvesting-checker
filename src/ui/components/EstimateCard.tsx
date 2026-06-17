@@ -102,7 +102,7 @@ export function EstimateCard({ estimate, actual }: Props) {
       )}
 
       {estimate.eligible ? (
-        <>
+        <div className="estimate-box">
           {actual && <p className="note">{t('estimateModelLabel')}</p>}
           <p className="estimate-main">
             {isHighFrequency(estimate.expectedSeconds) ? (
@@ -140,7 +140,7 @@ export function EstimateCard({ estimate, actual }: Props) {
           {estimate.reason && <p className="warn">{estimate.reason}</p>}
           <p className="note">{t('estimateNote')}</p>
           <p className="note">{t('participatingNote')}</p>
-        </>
+        </div>
       ) : (
         <p className="warn">{estimate.reason}</p>
       )}

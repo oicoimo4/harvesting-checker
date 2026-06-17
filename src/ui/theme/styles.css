@@ -265,6 +265,18 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
   border: 1px solid rgba(122, 255, 176, 0.35);
   margin-bottom: 6px;
 }
+
+/* 予想モデルボックス（実測ボックスの緑に対して青枠で対比） */
+.estimate-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(79, 124, 255, 0.08);
+  border: 1px solid rgba(79, 124, 255, 0.35);
+  margin-bottom: 6px;
+}
 .actual-box__label { font-size: 0.85rem; color: var(--ok); font-weight: 600; }
 .actual-box__value { font-size: 1.5rem; font-weight: 700; color: var(--ok); }
 
