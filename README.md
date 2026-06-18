@@ -42,11 +42,11 @@ npm run dev            # 開発サーバ
 ```
 src/
 ├─ config/          ネットワーク定義・定数
-├─ domain/          純粋ロジック（I/Oなし・テスト容易）
+├─ domain/          
 │   ├─ estimate.ts  ハーベスト目安計算（p = importance / totalChainImportance）
 │   ├─ detect.ts    ハーベスト検知判定（委任ハーベスト対応の OR 判定）
 │   └─ types.ts
-├─ infrastructure/  外部I/O（差し替え可能。ports.ts でインターフェース定義）
+├─ infrastructure/  外部I/O（ports.ts でインターフェース定義）
 │   ├─ NodeClient.ts     REST(fetch)。64bit は bigint で統一
 │   ├─ BlockListener.ts  WebSocketBlockSource / PollingBlockSource
 │   ├─ nodeSelect.ts     /node/health 疎通確認＋Mixed Content ガード
@@ -61,7 +61,7 @@ src/
 設計の詳細は [`docs/design-spec.md`](docs/design-spec.md)、デプロイ手順は [`docs/DEPLOY.md`](docs/DEPLOY.md)、
 セキュリティ点検結果は [`docs/security-checklist.md`](docs/security-checklist.md) を参照。
 
-## 既知の注意点
+## 注意点
 
 - **HTTPS/WSS ノード必須**: HTTPS でホスティングした場合、`http://`/`ws://` ノードは Mixed Content でブロックされます。
 - **importance の鮮度**: importance は約 720 ブロック（≒6時間）ごとに再計算されるため、残高変更が目安に反映されるまで時間差があります。
