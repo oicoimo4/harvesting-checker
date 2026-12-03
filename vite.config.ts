@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import wasm from 'vite-plugin-wasm';
-import topLevelAwait from 'vite-plugin-top-level-await';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { fileURLToPath } from 'node:url';
 
@@ -13,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 //  ブラウザでは何も対策しないと「画面真っ白（実行時クラッシュ）」になる。対策:
 //   1) Node版WASM → ブラウザ版 `symbol-crypto-wasm-web` にエイリアス
 //   2) Node 組み込みを広く polyfill（buffer/util/crypto/stream/process 等）
-//   3) wasm / top-level-await プラグインで .wasm を取り込めるように
+//   3) wasm プラグインで .wasm を取り込めるように
 //   4) define で process.env.SYMBOL_SDK_NO_WASM / process.browser / process.version を固定
 //      （readable-stream の `process.version.slice` / `!process.browser` 対策）
 //
@@ -30,7 +29,6 @@ export default defineConfig(() => {
     plugins: [
       react(),
       wasm(),
-      topLevelAwait(),
       // テスト(Node)では polyfill 不要・むしろ有害なので本番/開発のみ適用。
       ...(isTest
         ? []
@@ -65,6 +63,7 @@ export default defineConfig(() => {
       exclude: ['symbol-crypto-wasm-web'],
     },
     build: {
+      target: 'esnext',
       // bitcore-lib / crypto-browserify 等の CommonJS 依存が本番(Rollup)バンドルで
       // 素の `exports` 参照を残し、実行時 "exports is not defined" でクラッシュするのを防ぐ。
       // ESM/CJS 混在モジュールも変換させる（dev は esbuild 事前バンドルで問題が出ないが本番は別経路）。
